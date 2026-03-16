@@ -1,0 +1,30 @@
+service: fuego-api
+
+useDotenv: true
+
+provider:
+  name: aws
+  runtime: nodejs20.x
+  region: us-east-1
+  environment:
+    DATABASE_URL: ${env:DATABASE_URL}
+    NODE_ENV: ${env:NODE_ENV, "development"}
+
+plugins:
+  - serverless-offline
+
+functions:
+  api:
+    handler: src/handler.handler
+    events:
+      - http:
+          path: /
+          method: ANY
+      - http:
+          path: /{proxy+}
+          method: ANY
+
+custom:
+  serverless-offline:
+    httpPort: 3001
+    noPrependStageInUrl: true

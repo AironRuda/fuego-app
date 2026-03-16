@@ -1,0 +1,117 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model Product {
+  id          String          @id @default(auto()) @map("_id") @db.ObjectId
+  slug        String
+  name        String
+  description String
+  basePrice   Int
+  imageUrl    String
+  category    String
+  available   Boolean         @default(true)
+  proteins    ProteinOption[]
+  toppings    ToppingOption[]
+  salsas      SalsaOption[]
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+}
+
+type ProteinOption {
+  id         String
+  name       String
+  extraPrice Int
+}
+
+type ToppingOption {
+  id         String
+  name       String
+  extraPrice Int
+}
+
+type SalsaOption {
+  id         String
+  name       String
+  spiceLevel String
+  extraPrice Int
+}
+
+model Order {
+  id             String      @id @default(auto()) @map("_id") @db.ObjectId
+  correlationId  String      @unique @default(uuid())
+  status         OrderStatus @default(DRAFT)
+  userId         String      @default("mock-user-001")
+  items          OrderItem[]
+  subtotal       Int         @default(0)
+  tax            Int         @default(0)
+  serviceFee     Int         @default(0)
+  total          Int         @default(0)
+  idempotencyKey String?     @unique
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+}
+
+type OrderItem {
+  productId     String
+  productName   String
+  basePrice     Int
+  quantity      Int
+  customization OrderItemCustomization
+  itemTotal     Int
+}
+
+type OrderItemCustomization {
+  selectedProtein  SelectedProtein?
+  selectedToppings SelectedTopping[]
+  selectedSalsas   SelectedSalsa[]
+}
+
+type SelectedProtein {
+  id         String
+  name       String
+  extraPrice Int
+}
+
+type SelectedTopping {
+  id         String
+  name       String
+  extraPrice Int
+}
+
+type SelectedSalsa {
+  id         String
+  name       String
+  spiceLevel String
+  extraPrice Int
+}
+
+enum OrderStatus {
+  DRAFT
+  PLACED
+  CANCELLED
+}
+
+model PricingConfig {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  taxRate    Float
+  serviceFee Int
+  updatedAt  DateTime @updatedAt
+}
+
+model OrderEvent {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  eventId       String   @unique @default(uuid())
+  orderId       String   @db.ObjectId
+  correlationId String
+  userId        String   @default("mock-user-001")
+  type          String
+  source        String   @default("api")
+  payload       Json
+  timestamp     DateTime @default(now())
+}
