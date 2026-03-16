@@ -14,10 +14,11 @@ app.get("/health", (_req, res) => {
 
 app.use("/api", router);
 
-// Catch oversized payloads — Express throws 413 by default, spec requires 400
 app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
   if (err.type === "entity.too.large") {
-    res.status(400).json({ message: "Payload too large. Maximum size is 16KB." });
+    res
+      .status(400)
+      .json({ message: "Payload too large. Maximum size is 16KB." });
     return;
   }
   res.status(500).json({ message: err.message || "Internal server error" });

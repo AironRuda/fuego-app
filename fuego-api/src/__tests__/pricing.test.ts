@@ -1,10 +1,3 @@
-/**
- * Unit tests — Pricing logic
- * These tests verify money calculations without touching the database.
- * All amounts are in integer cents (e.g., 1000 = $10.00).
- */
-
-// We extract the logic directly from the service internals
 function calculateItemTotal(
   basePrice: number,
   quantity: number,

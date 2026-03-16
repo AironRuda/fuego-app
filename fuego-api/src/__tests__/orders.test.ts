@@ -1,19 +1,11 @@
-/**
- * Integration tests — Orders API
- * These tests hit the real Express routes and MongoDB (fuego-test database).
- * Run order is sequential (--runInBand) to avoid race conditions.
- */
-
 import request from "supertest";
 import app from "../app";
 import { prisma } from "../lib/prisma";
 
-// Shared state across tests
 let orderId: string;
 let productId: string;
 
 beforeAll(async () => {
-  // Clean test database and insert a product to use in tests
   await prisma.orderEvent.deleteMany();
   await prisma.order.deleteMany();
   await prisma.product.deleteMany();
@@ -58,8 +50,6 @@ afterAll(async () => {
   await prisma.$disconnect();
 });
 
-// ─── POST /api/orders ────────────────────────────────────────────────────────
-
 describe("POST /api/orders", () => {
   it("creates a new order in DRAFT status and returns 202", async () => {
     const res = await request(app).post("/api/orders");
@@ -79,8 +69,6 @@ describe("POST /api/orders", () => {
     expect(res.body.id).toBe(orderId); // same order, not a new one
   });
 });
-
-// ─── POST /api/orders/:id/items ──────────────────────────────────────────────
 
 describe("POST /api/orders/:id/items", () => {
   it("adds an item to the order and recalculates totals", async () => {
@@ -126,8 +114,6 @@ describe("POST /api/orders/:id/items", () => {
   });
 });
 
-// ─── GET /api/orders/:id ─────────────────────────────────────────────────────
-
 describe("GET /api/orders/:id", () => {
   it("returns the order with its items", async () => {
     const res = await request(app).get(`/api/orders/${orderId}`);
@@ -142,8 +128,6 @@ describe("GET /api/orders/:id", () => {
     expect(res.status).toBe(500);
   });
 });
-
-// ─── POST /api/orders/:id/place ──────────────────────────────────────────────
 
 describe("POST /api/orders/:id/place", () => {
   it("returns 400 if Idempotency-Key header is missing", async () => {
@@ -180,8 +164,6 @@ describe("POST /api/orders/:id/place", () => {
     expect(res.status).toBe(500);
   });
 });
-
-// ─── GET /api/orders/:id/timeline ────────────────────────────────────────────
 
 describe("GET /api/orders/:id/timeline", () => {
   it("returns paginated events for the order", async () => {

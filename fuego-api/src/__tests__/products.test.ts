@@ -1,7 +1,3 @@
-/**
- * Integration tests — Products API
- */
-
 import request from "supertest";
 import app from "../app";
 import { prisma } from "../lib/prisma";
@@ -22,7 +18,14 @@ beforeAll(async () => {
       available: true,
       proteins: [{ id: "carnitas", name: "Carnitas", extraPrice: 0 }],
       toppings: [{ id: "guacamole", name: "Guacamole", extraPrice: 150 }],
-      salsas: [{ id: "salsa-verde", name: "Salsa Verde", spiceLevel: "mild", extraPrice: 0 }],
+      salsas: [
+        {
+          id: "salsa-verde",
+          name: "Salsa Verde",
+          spiceLevel: "mild",
+          extraPrice: 0,
+        },
+      ],
     },
   });
 
@@ -33,8 +36,6 @@ afterAll(async () => {
   await prisma.product.deleteMany();
   await prisma.$disconnect();
 });
-
-// ─── GET /api/products ───────────────────────────────────────────────────────
 
 describe("GET /api/products", () => {
   it("returns 200 with a list of products", async () => {
@@ -59,8 +60,6 @@ describe("GET /api/products", () => {
   });
 });
 
-// ─── GET /api/products/:id ───────────────────────────────────────────────────
-
 describe("GET /api/products/:id", () => {
   it("returns the product by ID", async () => {
     const res = await request(app).get(`/api/products/${productId}`);
@@ -72,7 +71,9 @@ describe("GET /api/products/:id", () => {
   });
 
   it("returns 404 for a non-existent product ID", async () => {
-    const res = await request(app).get("/api/products/000000000000000000000000");
+    const res = await request(app).get(
+      "/api/products/000000000000000000000000",
+    );
     expect(res.status).toBe(404);
   });
 });
